@@ -1,0 +1,20 @@
+// Creates the express app, defines routes
+
+const express = require('express');
+const app = express();
+
+// Include route files
+const notesRoute = require('./routes/notes');
+const authRoutes = require('./routes/auth');
+
+// When someone visits / with a GET request, send back the message "Spotify Notes backend is running"
+app.get('/', (req, res) => {
+  res.send('Spotify Notes backend is running 🎶');
+});
+
+// Use routes
+app.use(express.json());
+app.use('/auth', authRoutes);
+app.use('/notes', notesRoute);
+
+module.exports = app;
