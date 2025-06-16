@@ -2,7 +2,6 @@
 
 const express = require("express");
 const admin = require("firebase-admin");
-const { AsyncDeflate } = require("three/examples/jsm/libs/fflate.module.js");
 const router = express.Router();
 
 // POST /auth/custom-token
