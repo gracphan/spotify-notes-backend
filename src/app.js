@@ -1,5 +1,5 @@
 // Creates the express app, defines routes
-
+const cors = require('cors');
 const express = require('express');
 const app = express();
 
@@ -11,6 +11,11 @@ const authRoutes = require('./routes/auth');
 app.get('/', (req, res) => {
   res.send('Spotify Notes backend is running 🎶');
 });
+
+// Allows requests from Chrome extension's origin
+app.use(cors({
+  origin: 'chrome-extension://glbhamfjdpneoeciocabgnbedagpmfob'
+}));
 
 // Use routes
 app.use(express.json());
