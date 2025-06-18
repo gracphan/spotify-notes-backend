@@ -14,7 +14,7 @@ app.get('/', (req, res) => {
 
 // Allows requests from Chrome extension's origin
 app.use(cors({
-  origin: 'chrome-extension://kipmckpbnppefnkabpogoagoejfdenlc'
+  origin: 'chrome-extension://glbhamfjdpneoeciocabgnbedagpmfob'
 }));
 
 // Use routes
