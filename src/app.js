@@ -3,22 +3,26 @@ const cors = require('cors');
 const express = require('express');
 const app = express();
 
+// Allows requests from Chrome extension's origin
+app.use(cors({
+    origin: 'chrome-extension://kipmckpbnppefnkabpogoagoejfdenlc',
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type"]
+}));
+
+// Parse JSON bodies
+app.use(express.json());
+
+// When someone visits / with a GET request, send back the message "Spotify Notes backend is running"
+app.get('/', (req, res) => {
+    res.send('Spotify Notes backend is running 🎶');
+});
+
 // Include route files
 const notesRoute = require('./routes/notes');
 const authRoutes = require('./routes/auth');
 
-// When someone visits / with a GET request, send back the message "Spotify Notes backend is running"
-app.get('/', (req, res) => {
-  res.send('Spotify Notes backend is running 🎶');
-});
-
-// Allows requests from Chrome extension's origin
-app.use(cors({
-  origin: 'chrome-extension://kipmckpbnppefnkabpogoagoejfdenlc'
-}));
-
 // Use routes
-app.use(express.json());
 app.use('/auth', authRoutes);
 app.use('/notes', notesRoute);
 
