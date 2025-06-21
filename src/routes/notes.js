@@ -6,7 +6,7 @@ const db = require("../services/firestore");
 
 console.log("✅ notes.js router loaded");
 
-router.post("/notes", async (req, res) => {
+router.post("/", async (req, res) => {
     const { userId, playlistId, songId, text, visibility } = req.body;
 
     console.log("Received note:", req.body);
