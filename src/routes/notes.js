@@ -6,6 +6,28 @@ const db = require("../services/firestore");
 
 console.log("✅ notes.js router loaded");
 
+router.get('/:userId/:playlistId/:songId', async (req, res) => {
+    const { userId, playlistId, songId } = req.params;
+
+    try {
+        const docRef = db
+            .collection('firebaseUIDs').doc(userId)
+            .collection('playlists').doc(playlistId)
+            .collection('notes').doc(songId);
+
+        const docSnap = await docRef.get();
+
+        if (!docSnap.exists) {
+            return res.status(404).json({ error: 'Note not found' });
+        }
+
+        return res.status(200).json(docSnap.data());
+    } catch (err) {
+        console.error('Error fetching note:', err);
+        return res.status(500).json({ error: 'Failed to fetch note' });
+    }
+});
+
 router.post("/", async (req, res) => {
     const { userId, playlistId, songId, text, visibility } = req.body;
 
