@@ -14,7 +14,7 @@ router.post("/sync-profile", async (req, res) => {
     }
 
     try {
-        const userRef = db.collection("Users").doc(userId);
+        const userRef = db.collection("users").doc(userId);
         const userSnap = await userRef.get();
 
         const STALE_MS = 7 * 24 * 60 * 60 * 1000;
