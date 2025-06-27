@@ -48,14 +48,14 @@ router.get("/playlist-collaborators/:playlistId", async (req, res) => {
     const { playlistId } = req.params;
 
     try {
-        const doc = db.collection("playlistCollaborators").doc(playlistId).get();
+        const docSnap = await db.collection("playlistCollaborators").doc(playlistId).get();
         
-        if (!doc.exists) {
+        if (!docSnap.exists) {
             // No collaborators yet
             return res.status(200).json({ userIds: [] });
         }
 
-        const userIds = (await doc).data().userIds || []
+        const userIds = (await docSnap).data().userIds || []
         return res.status(200).json({ userIds });
 
     } catch (err) {
