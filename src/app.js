@@ -2,6 +2,8 @@
 const cors = require('cors');
 const express = require('express');
 const app = express();
+require("dotenv").config();
+
 
 // Allows requests from Chrome extension's origin
 app.use(cors({
