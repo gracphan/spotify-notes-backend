@@ -3,7 +3,7 @@ const { getSpotifyProfileById } = require("../services/spotify");
 
 const express = require("express");
 const router = express.Router();
-const db = require("../services/firestore");
+const { db, FieldValue } = require("../services/firestore");
 
 console.log("Notes router loaded");
 
@@ -40,7 +40,7 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
 
                 await userRef.set({
                     displayName,
-                    lastFetched: db.FieldValue.serverTimestamp()
+                    lastFetched: FieldValue.serverTimestamp()
                 }, { merge: true });
             }
         }

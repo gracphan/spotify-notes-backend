@@ -3,7 +3,7 @@
 const express = require("express");
 const admin = require("firebase-admin");
 const router = express.Router();
-const db = require("../services/firestore");
+const { db, FieldValue } = require("../services/firestore");
 
 // For syncing on login
 router.post("/sync-profile", async (req, res) => {
@@ -25,7 +25,7 @@ router.post("/sync-profile", async (req, res) => {
         if (!userSnap.exists || now - lastFetched >= STALE_MS || userSnap.data().displayName !== displayName) {
             await userRef.set({
                 displayName,
-                lastFetched: db.FieldValue.serverTimestamp()
+                lastFetched: FieldValue.serverTimestamp()
             }, { merge: true });
         }
 

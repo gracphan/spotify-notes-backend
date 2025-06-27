@@ -9,4 +9,9 @@ admin.initializeApp({
 });
 
 const db = admin.firestore();
-module.exports = db;
+const FieldValue = admin.firestore.FieldValue;
+
+module.exports = {
+    db,
+    FieldValue,
+};
