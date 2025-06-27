@@ -6,9 +6,9 @@ const router = express.Router();
 
 // For syncing on login
 router.post("/sync-profile", async (req, res) => {
-    const { userId, displayName, lastFetched } = req.body;
+    const { userId, displayName } = req.body;
     
-    if (!userId || !displayName || !lastFetched ) {
+    if (!userId || !displayName ) {
         return res.status(400).json({ error: "Missing userId, displayName, or lastFetched" });
 
     }
