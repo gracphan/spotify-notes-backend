@@ -43,4 +43,25 @@ router.post("/sync-profile", async (req, res) => {
     }
 });
 
+// Get all collaborators in playlist (based on who has saved a note)
+router.get("/playlist-collaborators/:playlistId", async (req, res) => {
+    const { playlistId } = req.params;
+
+    try {
+        const doc = db.collection("playlistCollaborators").doc(playlistId).get();
+        
+        if (!doc.exists) {
+            // No collaborators yet
+            return res.status(200).json({ userIds: [] });
+        }
+
+        const userIds = (await doc).data().userIds || []
+        return res.status(200).json({ userIds });
+
+    } catch (err) {
+        console.error("Error fetching collaborators:", err);
+        return res.status(500).json({ error: "Failed to fetch "})
+    }
+});
+
 module.exports = router;
