@@ -3,18 +3,18 @@
 const express = require("express");
 const admin = require("firebase-admin");
 const router = express.Router();
+const db = require("../services/firestore");
 
 // For syncing on login
 router.post("/sync-profile", async (req, res) => {
     const { userId, displayName } = req.body;
     
     if (!userId || !displayName ) {
-        return res.status(400).json({ error: "Missing userId, displayName, or lastFetched" });
-
+        return res.status(400).json({ error: "Missing userId or displayName" });
     }
 
     try {
-        const userRef = admin.firestore.collection("Users").doc(userId);
+        const userRef = db.collection("Users").doc(userId);
         const userSnap = await userRef.get();
 
         const STALE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -25,7 +25,7 @@ router.post("/sync-profile", async (req, res) => {
         if (!userSnap.exists || now - lastFetched >= STALE_MS || userSnap.data().displayName !== displayName) {
             await userRef.set({
                 displayName,
-                lastFetched: admin.firestore.FieldValue.serverTimestamp()
+                lastFetched: db.FieldValue.serverTimestamp()
             }, { merge: true });
         }
 

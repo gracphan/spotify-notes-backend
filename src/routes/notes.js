@@ -40,7 +40,7 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
 
                 await userRef.set({
                     displayName,
-                    lastFetched: admin.firestore.FieldValue.serverTimestamp()
+                    lastFetched: db.FieldValue.serverTimestamp()
                 }, { merge: true });
             }
         }
