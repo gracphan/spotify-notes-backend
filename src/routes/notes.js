@@ -4,7 +4,6 @@ const { getSpotifyProfileById } = require("../services/spotify");
 const express = require("express");
 const router = express.Router();
 const { db, FieldValue } = require("../services/firestore");
-const { arrayUnion } = require("firebase-admin/firestore");
 
 
 console.log("Notes router loaded");
@@ -93,7 +92,7 @@ router.post("/", async (req, res) => {
         console.log("Note successfully written to Firestore");
 
         await db.collection("playlistCollaborators").doc(playlistId).set(
-            { userIds: arrayUnion(userId) },
+            { userIds: FieldValue.arrayUnion(userId) },
             { merge: true }
         );
         console.log("Playlist collaborator successfully added");
