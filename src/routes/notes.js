@@ -1,4 +1,5 @@
 // Routes related to notes
+const { getSpotifyProfileById } = require("../services/spotify");
 
 const express = require("express");
 const router = express.Router();
@@ -33,7 +34,6 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
         const STALE_MS = 3 * 24 * 60 * 60 * 1000;
 
         if (now - lastFetched > STALE_MS || !displayName) {
-            // TODO: actual function
             const freshProfile = await getSpotifyProfileById(userId); // implement this
             if (freshProfile?.displayName) {
                 displayName = freshProfile.displayName;
@@ -57,7 +57,7 @@ router.post("/", async (req, res) => {
 
     console.log("Received note:", req.body);
 
-    if (!userId || !playlistId || !songId || !displayName || !text || !visibility) {
+    if (!userId || !playlistId || !playlistName || !songId || !songName || !text || !visibility) {
         console.warn("Missing fields in request:", req.body);
         return res.status(400).json({ error: "Missing required fields" });
     }
@@ -104,9 +104,9 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
 
     try {
         await db
-            .collection("Users").doc(userId)
-            .collection("Playlists").doc(playlistId)
-            .collection("Songs").doc(songId)
+            .collection("users").doc(userId)
+            .collection("playlists").doc(playlistId)
+            .collection("songs").doc(songId)
             .delete();
 
         console.log("Note deleted successfully");

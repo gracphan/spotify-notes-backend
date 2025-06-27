@@ -20,10 +20,11 @@ app.get('/', (req, res) => {
 
 // Include route files
 const notesRoute = require('./routes/notes');
-const authRoutes = require('./routes/auth');
+const authRoute = require('./routes/auth');
+const usersRoute = require('./routes/users');
 
 // Use routes
-app.use('/auth', authRoutes);
+app.use('/auth', authRoute);
 app.use('/notes', notesRoute);
 app.use('/users', usersRoute);
 
