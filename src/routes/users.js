@@ -9,7 +9,8 @@ router.post("/sync-profile", async (req, res) => {
     const { userId, displayName, lastFetched } = req.body;
     
     if (!userId || !displayName || !lastFetched ) {
-        return res.status.json({ error: "Missing userId, displayName, or lastFetched" });
+        return res.status(400).json({ error: "Missing userId, displayName, or lastFetched" });
+
     }
 
     try {

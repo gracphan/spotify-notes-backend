@@ -34,7 +34,7 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
         const STALE_MS = 3 * 24 * 60 * 60 * 1000;
 
         if (now - lastFetched > STALE_MS || !displayName) {
-            const freshProfile = await getSpotifyProfileById(userId); // implement this
+            const freshProfile = await getSpotifyProfileById(userId);
             if (freshProfile?.displayName) {
                 displayName = freshProfile.displayName;
 
