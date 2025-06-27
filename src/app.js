@@ -25,5 +25,6 @@ const authRoutes = require('./routes/auth');
 // Use routes
 app.use('/auth', authRoutes);
 app.use('/notes', notesRoute);
+app.use('/users', usersRoute);
 
 module.exports = app;

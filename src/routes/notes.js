@@ -4,24 +4,48 @@ const express = require("express");
 const router = express.Router();
 const db = require("../services/firestore");
 
-console.log("✅ notes.js router loaded");
+console.log("Notes router loaded");
 
 router.get('/:userId/:playlistId/:songId', async (req, res) => {
     const { userId, playlistId, songId } = req.params;
 
     try {
-        const docRef = db
-            .collection('firebaseUIDs').doc(userId)
+        const songRef = db
+            .collection('users').doc(userId)
             .collection('playlists').doc(playlistId)
-            .collection('notes').doc(songId);
+            .collection('songs').doc(songId);
 
-        const docSnap = await docRef.get();
+        const songSnap = await songRef.get();
 
-        if (!docSnap.exists) {
+        if (!songSnap.exists) {
             return res.status(404).json({ error: 'Note not found' });
         }
 
-        return res.status(200).json(docSnap.data());
+        const noteData = songSnap.data();
+
+        const userRef = db.collection('users').doc(userId);
+        userSnap = await userRef.get();
+
+        // Get displayName and update if needed
+        let displayName = userSnap.data()?.displayName;
+        const lastFetched = userSnap.data()?.lastFetched?.toMillis?.() || 0;
+        const now = Date.now();
+        const STALE_MS = 3 * 24 * 60 * 60 * 1000;
+
+        if (now - lastFetched > STALE_MS || !displayName) {
+            // TODO: actual function
+            const freshProfile = await getSpotifyProfileById(userId); // implement this
+            if (freshProfile?.displayName) {
+                displayName = freshProfile.displayName;
+
+                await userRef.set({
+                    displayName,
+                    lastFetched: admin.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            }
+        }
+
+        return res.status(200).json({ noteData, displayName });
     } catch (err) {
         console.error('Error fetching note:', err);
         return res.status(500).json({ error: 'Failed to fetch note' });
@@ -29,7 +53,7 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-    const { userId, playlistId, songId, displayName, text, visibility } = req.body;
+    const { userId, playlistId, playlistName, songId, songName, text, visibility } = req.body;
 
     console.log("Received note:", req.body);
 
@@ -40,22 +64,56 @@ router.post("/", async (req, res) => {
 
     // user -> playlist -> song
     try {
+        // Add note to collection
         await db
-            .collection("firebaseUIDs").doc(userId)
+            .collection("users").doc(userId)
             .collection("playlists").doc(playlistId)
-            .collection("notes").doc(songId)
+            .set(
+                { playlistName },
+                { merge: true }
+            );
+
+        await db
+            .collection("users").doc(userId)
+            .collection("playlists").doc(playlistId)
+            .collection("songs").doc(songId)
             .set({
-                displayName,
+                songName,
                 text,
                 visibility,
                 timestamp: new Date()
             });
 
-        console.log("✅ Note successfully written to Firestore");
+        console.log("Note successfully written to Firestore");
+
+        await db.collection("playlistCollaborators").doc(playlistId).set(
+            { userIds: arrayUnion(userId) },
+            { merge: true }
+        );
+        console.log("Playlist collaborator successfully added");
+
         return res.status(200).json({ success: true });
     } catch (err) {
-        console.error("❌ Error saving note to Firestore:", err);
+        console.error("Error saving note to Firestore or adding collaborator:", err);
         return res.status(500).json({ error: "Failed to save note" });
+    }
+});
+
+router.delete('/:userId/:playlistId/:songId', async (req, res) => {
+    const { userId, playlistId, songId } = req.params;
+
+    try {
+        await db
+            .collection("Users").doc(userId)
+            .collection("Playlists").doc(playlistId)
+            .collection("Songs").doc(songId)
+            .delete();
+
+        console.log("Note deleted successfully");
+        return res.status(200).json({ success: true });
+    } catch (err) {
+        console.error("Error deleting note from Firestore:", err);
+        return res.status(500).json({ error: "Error deleting note" });
     }
 });
 
