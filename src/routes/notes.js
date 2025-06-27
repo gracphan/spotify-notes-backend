@@ -1,9 +1,11 @@
 // Routes related to notes
-const { getSpotifyProfileById } = require("../services/spotify");
 
+const { getSpotifyProfileById } = require("../services/spotify");
 const express = require("express");
 const router = express.Router();
 const { db, FieldValue } = require("../services/firestore");
+const { arrayUnion } = require("firebase-admin/firestore");
+
 
 console.log("Notes router loaded");
 
@@ -45,7 +47,11 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
             }
         }
 
-        return res.status(200).json({ noteData, displayName });
+        return res.status(200).json({
+            text: noteData.text,
+            visibility: noteData.visibility,
+            displayName
+        });
     } catch (err) {
         console.error('Error fetching note:', err);
         return res.status(500).json({ error: 'Failed to fetch note' });
