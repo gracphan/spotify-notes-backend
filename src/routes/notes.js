@@ -123,6 +123,11 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
         console.log("Note deleted successfully");
         return res.status(200).json({ success: true });
     } catch (err) {
+        if (err.code === "permission-denied") {
+            console.warn("Permission denied while trying to delete note");
+            return res.status(403).json({ error: "User doesn't have permission to delete this note" });
+        }
+        
         console.error("Error deleting note from Firestore:", err);
         return res.status(500).json({ error: "Error deleting note" });
     }
