@@ -108,11 +108,17 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
     const { userId, playlistId, songId } = req.params;
 
     try {
-        await db
+        const docRef = db
             .collection("users").doc(userId)
             .collection("playlists").doc(playlistId)
-            .collection("songs").doc(songId)
-            .delete();
+            .collection("songs").doc(songId);
+        
+        const docSnap = await docRef.get();
+        if (!docSnap.exists) {
+            return res.status(404).json({ error: "Note not found" });
+        }
+        
+        await docRef.delete();
 
         console.log("Note deleted successfully");
         return res.status(200).json({ success: true });
