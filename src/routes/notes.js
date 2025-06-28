@@ -49,7 +49,8 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
         return res.status(200).json({
             text: noteData.text,
             visibility: noteData.visibility,
-            displayName
+            displayName,
+            userId
         });
     } catch (err) {
         console.error('Error fetching note:', err);
