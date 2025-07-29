@@ -48,7 +48,6 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
 
         return res.status(200).json({
             text: noteData.text,
-            visibility: noteData.visibility,
             displayName,
             userId
         });
@@ -59,11 +58,11 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-    const { userId, playlistId, playlistName, songId, songName, text, visibility } = req.body;
+    const { userId, playlistId, playlistName, songId, songName, text } = req.body;
 
     console.log("Received note:", req.body);
 
-    if (!userId || !playlistId || !playlistName || !songId || !songName || !text || !visibility) {
+    if (!userId || !playlistId || !playlistName || !songId || !songName || !text) {
         console.warn("Missing fields in request:", req.body);
         return res.status(400).json({ error: "Missing required fields" });
     }
@@ -86,7 +85,6 @@ router.post("/", async (req, res) => {
             .set({
                 songName,
                 text,
-                visibility,
                 timestamp: new Date()
             });
 
