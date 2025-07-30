@@ -90,8 +90,10 @@ router.post("/", async (req, res) => {
 
         console.log("Note successfully written to Firestore");
 
-        await db.collection("playlistCollaborators").doc(playlistId).set(
-            { userIds: FieldValue.arrayUnion(userId) },
+        await db.collection("playlistInfo").doc(playlistId).set(
+            {
+                userIds: FieldValue.arrayUnion(userId) 
+            },
             { merge: true }
         );
         console.log("Playlist collaborator successfully added");

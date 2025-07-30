@@ -44,24 +44,65 @@ router.post("/sync-profile", async (req, res) => {
 });
 
 // Get all collaborators in playlist (based on who has saved a note)
-router.get("/playlist-collaborators/:playlistId", async (req, res) => {
+router.get("/playlist-info/:playlistId", async (req, res) => {
     const { playlistId } = req.params;
 
     try {
-        const docSnap = await db.collection("playlistCollaborators").doc(playlistId).get();
+        const docSnap = await db.collection("playlistInfo").doc(playlistId).get();
         
         if (!docSnap.exists) {
-            // No collaborators yet
-            return res.status(200).json({ userIds: [] });
+            // No playlistInfo yet
+            return res.status(200).json({ ownerId: null, userIds: [] });
         }
 
-        const userIds = (await docSnap).data().userIds || []
-        return res.status(200).json({ userIds });
+        const ownerId = docSnap.data()?.ownerId;
+        const userIds = docSnap.data()?.userIds || []
+        return res.status(200).json({ ownerId, userIds });
 
     } catch (err) {
-        console.error("Error fetching collaborators:", err);
-        return res.status(500).json({ error: "Failed to fetch "})
+        console.error("Error fetching playlist info:", err);
+        return res.status(500).json({ error: "Failed to fetch"})
     }
 });
+
+router.post("/playlist-info/:playlistId", async (req, res) => {
+    const { playlistId } = req.params;
+    const { accessToken } = req.body;
+
+    try {
+        const docRef = db.collection("playlistInfo").doc(playlistId);
+        const docSnap = await docRef.get();
+
+        if (docSnap.exists) {
+            const data = docSnap.data();
+            return res.status(200).json({
+                ownerId: data.ownerId,
+                userIds: data.userIds || [],
+            });
+        }
+
+        const spotifyRes = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}`, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+
+        if (!spotifyRes.ok) {
+            return res.status(spotifyRes.status).json({ error: "Spotify fetch failed" });
+        }
+
+        const data = await spotifyRes.json();
+        const ownerId = data.owner.id;
+        const playlistName = data.name;
+
+        userIds = [];
+
+        await docRef.set({ ownerId, playlistName, userIds });
+
+        return res.status(201).json({ ownerId, userIds });
+
+    } catch (err) {
+        console.error("Error force-fetching playlist info:", err);
+        return res.status(500).json({ error: "Internal error" });
+    }
+})
 
 module.exports = router;
