@@ -92,8 +92,7 @@ router.post("/playlist-info/:playlistId", async (req, res) => {
         const data = await spotifyRes.json();
         const ownerId = data.owner.id;
         const playlistName = data.name;
-
-        userIds = [];
+        const userIds = [];
 
         await docRef.set({ ownerId, playlistName, userIds });
 
