@@ -52,12 +52,12 @@ router.get("/playlist-info/:playlistId", async (req, res) => {
         
         if (!docSnap.exists) {
             // No playlistInfo yet
-            return res.status(200).json({ ownerId: null, userIds: [] });
+            return res.status(200).json({ playlistOwnerId: null, userIds: [] });
         }
 
-        const ownerId = docSnap.data()?.ownerId;
+        const playlistOwnerId = docSnap.data()?.playlistOwnerId;
         const userIds = docSnap.data()?.userIds || []
-        return res.status(200).json({ ownerId, userIds });
+        return res.status(200).json({ playlistOwnerId, userIds });
 
     } catch (err) {
         console.error("Error fetching playlist info:", err);
