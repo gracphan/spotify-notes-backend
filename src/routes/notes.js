@@ -58,7 +58,7 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-    const { userId, playlistId, playlistName, songId, songName, text } = req.body;
+    const { userId, playlistId, playlistName, songId, songName, text, playlistOwnerId } = req.body;
 
     console.log("Received note:", req.body);
 
@@ -92,15 +92,17 @@ router.post("/", async (req, res) => {
 
         await db.collection("playlistInfo").doc(playlistId).set(
             {
+                playlistOwnerId,
+                playlistName,
                 userIds: FieldValue.arrayUnion(userId) 
             },
             { merge: true }
         );
-        console.log("Playlist collaborator successfully added");
+        console.log("Playlist info successfully updated");
 
         return res.status(200).json({ success: true });
     } catch (err) {
-        console.error("Error saving note to Firestore or adding collaborator:", err);
+        console.error("Error saving note to Firestore or adding playlist info:", err);
         return res.status(500).json({ error: "Failed to save note" });
     }
 });
