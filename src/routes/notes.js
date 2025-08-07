@@ -111,19 +111,64 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
     const { userId, playlistId, songId } = req.params;
 
     try {
-        const docRef = db
+        const songRef = db
             .collection("users").doc(userId)
             .collection("playlists").doc(playlistId)
             .collection("songs").doc(songId);
         
-        const docSnap = await docRef.get();
-        if (!docSnap.exists) {
+        const songSnap = await songRef.get();
+        if (!songSnap.exists) {
             return res.status(404).json({ error: "Note not found" });
         }
         
-        await docRef.delete();
-
+        // Delete the song (note)
+        await songRef.delete();
         console.log("Note deleted successfully");
+
+        // Check if any notes remain in playlist
+        const remainingSongsSnap = await db
+            .collection("users").doc(userId)
+            .collection("playlists").doc(playlistId)
+            .collection("songs")
+            .get();
+
+        if (remainingSongsSnap.empty) {
+            // Delete playlist
+            await db
+                .collection("users").doc(userId)
+                .collection("playlists").doc(playlistId)
+                .delete();
+            console.log("Deleted empty playlist: ${playlistId}");
+
+            // Check if user has any remaining playlists
+            const remainingPlaylistsSnap = await db
+                .collection("users").doc(userId)
+                .collection("playlists")
+                .get();
+
+            if (remainingPlaylistsSnap.empty) {
+                // Delete the user
+                await db.collection("users").doc(userId).delete();
+                console.log(`Deleted user: ${userId}`);
+            }
+
+            // Remove user from playlistCollaborators
+            const collabRef = db.collection("playlistCollaborators").doc(playlistId);
+            const collabSnap = await collabRef.get();
+
+            if (collabSnap.exists) {
+                const userIds = collabSnap.data().userIds || [];
+                const updatedUserIds = userIds.filter(uid => uid !== userId);
+
+                if (updatedUserIds.length === 0) {
+                    await collabRef.delete();
+                    console.log(`Deleted playlistCollaborators: ${playlistId}`);
+                } else {
+                    await collabRef.update({ userIds: updatedUserIds });
+                    console.log(`Updated playlistCollaborators: ${playlistId}`);
+                }
+            }
+        }
         return res.status(200).json({ success: true });
     } catch (err) {
         if (err.code === "permission-denied") {
