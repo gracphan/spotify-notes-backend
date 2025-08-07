@@ -138,7 +138,7 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
                 .collection("users").doc(userId)
                 .collection("playlists").doc(playlistId)
                 .delete();
-            console.log("Deleted empty playlist: ${playlistId}");
+            console.log(`Deleted empty playlist: ${playlistId}`);
 
             // Check if user has any remaining playlists
             const remainingPlaylistsSnap = await db
@@ -155,8 +155,10 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
             // Remove user from playlistCollaborators
             const collabRef = db.collection("playlistCollaborators").doc(playlistId);
             const collabSnap = await collabRef.get();
+            console.log("Fetched playlistCollaborators snapshot");
 
             if (collabSnap.exists) {
+                console.log("playlistCollaborators doc exists");
                 const userIds = collabSnap.data().userIds || [];
                 const updatedUserIds = userIds.filter(uid => uid !== userId);
 
@@ -167,6 +169,8 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
                     await collabRef.update({ userIds: updatedUserIds });
                     console.log(`Updated playlistCollaborators: ${playlistId}`);
                 }
+            } else {
+                console.log("playlistCollaborators doc does not exist for", playlistId);
             }
         }
         return res.status(200).json({ success: true });
