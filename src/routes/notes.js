@@ -60,7 +60,7 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
 router.post("/", async (req, res) => {
     const { userId, playlistId, playlistName, songId, songName, text, playlistOwnerId } = req.body;
 
-    console.log("Received note:", req.body);
+    //console.log("Received note:", req.body);
 
     if (!userId || !playlistId || !playlistName || !songId || !songName || !text) {
         console.warn("Missing fields in request:", req.body);
@@ -88,7 +88,7 @@ router.post("/", async (req, res) => {
                 timestamp: new Date()
             });
 
-        console.log("Note successfully written to Firestore");
+        //console.log("Note successfully written to Firestore");
 
         await db.collection("playlistInfo").doc(playlistId).set(
             {
@@ -98,7 +98,7 @@ router.post("/", async (req, res) => {
             },
             { merge: true }
         );
-        console.log("Playlist info successfully updated");
+        //console.log("Playlist info successfully updated");
 
         return res.status(200).json({ success: true });
     } catch (err) {
@@ -123,7 +123,7 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
         
         // Delete the song (note)
         await songRef.delete();
-        console.log("Note deleted successfully");
+        //console.log("Note deleted successfully");
 
         // Check if any notes remain in playlist
         const remainingSongsSnap = await db
@@ -138,7 +138,7 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
                 .collection("users").doc(userId)
                 .collection("playlists").doc(playlistId)
                 .delete();
-            console.log(`Deleted empty playlist: ${playlistId}`);
+            //console.log(`Deleted empty playlist: ${playlistId}`);
 
             // Check if user has any remaining playlists
             const remainingPlaylistsSnap = await db
@@ -149,7 +149,7 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
             if (remainingPlaylistsSnap.empty) {
                 // Delete the user
                 await db.collection("users").doc(userId).delete();
-                console.log(`Deleted user: ${userId}`);
+                //console.log(`Deleted user: ${userId}`);
             }
 
             // Remove user from playlistInfo
@@ -162,12 +162,12 @@ router.delete('/:userId/:playlistId/:songId', async (req, res) => {
 
                 if (updatedUserIds.length === 0) {
                     await collabRef.delete();
-                    console.log(`Deleted playlistInfo: ${playlistId}`);
+                    //console.log(`Deleted playlistInfo: ${playlistId}`);
                 } else {
                     await collabRef.update({ userIds: updatedUserIds });
                 }
             } else {
-                console.log("playlistInfo doc does not exist for", playlistId);
+                //console.log("playlistInfo doc does not exist for", playlistId);
             }
         }
         return res.status(200).json({ success: true });
