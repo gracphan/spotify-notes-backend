@@ -16,7 +16,7 @@ router.post('/custom-token', async (req, res) => {
     try {
         // Create a Firebase custom token using the Spotify ID
         const customToken = await admin.auth().createCustomToken(spotifyUserId);
-        res.json({ token: customToken });
+        res.json({ customToken });
     } catch (error) {
         console.error('Error creating custom token:', error);
         res.status(500).json({ error: 'Failed to create custom token' });
