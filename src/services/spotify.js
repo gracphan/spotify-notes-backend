@@ -35,7 +35,39 @@ async function getSpotifyProfileById(userId) {
     return { displayName: data.display_name };
 }
 
+// Returns the profile of the user the access token belongs to, or null if Spotify rejects the token
+async function getSpotifyProfileByToken(accessToken) {
+    const res = await fetch('https://api.spotify.com/v1/me', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+    });
+
+    if (res.status === 401 || res.status === 403) return null;
+    if (!res.ok) {
+        throw new Error(`Spotify profile request failed with status ${res.status}`);
+    }
+
+    const data = await res.json();
+    return { userId: data.id, displayName: data.display_name || data.id };
+}
+
+// Returns the playlist owner's ID, or null if the playlist doesn't exist or isn't visible to the user
+async function getPlaylistOwnerId(playlistId, accessToken) {
+    const res = await fetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}?fields=owner(id)`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+    });
+
+    if (res.status === 400 || res.status === 403 || res.status === 404) return null;
+    if (!res.ok) {
+        throw new Error(`Spotify playlist request failed with status ${res.status}`);
+    }
+
+    const data = await res.json();
+    return data.owner?.id || null;
+}
+
 module.exports = {
+    getSpotifyProfileByToken,
+    getPlaylistOwnerId,
     getSpotifyProfileById,
     getAppAccessToken
 };

@@ -9,7 +9,7 @@ require("dotenv").config();
 app.use(cors({
     origin: 'chrome-extension://kipmckpbnppefnkabpogoagoejfdenlc',
     methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type"]
+    allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 // Parse JSON bodies

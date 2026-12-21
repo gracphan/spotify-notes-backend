@@ -1,9 +1,10 @@
 // Routes related to notes
 
-const { getSpotifyProfileById } = require("../services/spotify");
+const { getSpotifyProfileById, getPlaylistOwnerId } = require("../services/spotify");
 const express = require("express");
 const router = express.Router();
 const { db, FieldValue } = require("../services/firestore");
+const requireSpotifyUser = require("../middleware/requireSpotifyUser");
 
 
 console.log("Notes router loaded");
@@ -57,18 +58,25 @@ router.get('/:userId/:playlistId/:songId', async (req, res) => {
     }
 });
 
-router.post("/", async (req, res) => {
-    const { userId, playlistId, playlistName, songId, songName, text, playlistOwnerId } = req.body;
+router.post("/", requireSpotifyUser, async (req, res) => {
+    const { userId } = req.spotifyUser;
+    const { playlistId, playlistName, songId, songName, text } = req.body;
 
     //console.log("Received note:", req.body);
 
-    if (!userId || !playlistId || !playlistName || !songId || !songName || !text) {
+    if (!playlistId || !playlistName || !songId || !songName || !text) {
         console.warn("Missing fields in request:", req.body);
         return res.status(400).json({ error: "Missing required fields" });
     }
 
     // user -> playlist -> song
     try {
+        // Only the playlist's owner can add notes to it
+        const playlistOwnerId = await getPlaylistOwnerId(playlistId, req.spotifyToken);
+        if (playlistOwnerId !== userId) {
+            return res.status(403).json({ error: "You can only add notes to playlists you own" });
+        }
+
         // Add note to collection
         await db
             .collection("users").doc(userId)
@@ -107,8 +115,12 @@ router.post("/", async (req, res) => {
     }
 });
 
-router.delete('/:userId/:playlistId/:songId', async (req, res) => {
+router.delete('/:userId/:playlistId/:songId', requireSpotifyUser, async (req, res) => {
     const { userId, playlistId, songId } = req.params;
+
+    if (userId !== req.spotifyUser.userId) {
+        return res.status(403).json({ error: "You can only delete your own notes" });
+    }
 
     try {
         const songRef = db

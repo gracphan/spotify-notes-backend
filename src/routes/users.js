@@ -4,14 +4,11 @@ const express = require("express");
 const admin = require("firebase-admin");
 const router = express.Router();
 const { db, FieldValue } = require("../services/firestore");
+const requireSpotifyUser = require("../middleware/requireSpotifyUser");
 
 // For syncing on login
-router.post("/sync-profile", async (req, res) => {
-    const { userId, displayName } = req.body;
-    
-    if (!userId || !displayName ) {
-        return res.status(400).json({ error: "Missing userId or displayName" });
-    }
+router.post("/sync-profile", requireSpotifyUser, async (req, res) => {
+    const { userId, displayName } = req.spotifyUser;
 
     try {
         const userRef = db.collection("users").doc(userId);
